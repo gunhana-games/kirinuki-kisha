@@ -45,9 +45,9 @@ async function canPack() {
     for (const codec of CODECS) { const video = { codec, width: W, height: H, bitrate: 9e6, framerate: FPS, avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(video)).supported) return { video, audio }; } } catch {} return null;
 }
 async function pack(conf, len, sound, live, tell) {  // 1コマずつ。待ち時間は端末の速さしだい
-  let err, vd, ad; const vs = [], as = [], raw = c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); return d; };
+  let err, vd; const vs = [], as = [], raw = c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); return d; };
   const ve = new VideoEncoder({ output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description) vd = m.decoderConfig; vs.push({ data: raw(c), key: c.type === 'key', ts: c.timestamp }); }, error: e => { err = e; } });
-  const ae = new AudioEncoder({ output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description) ad = m.decoderConfig; as.push({ data: raw(c), key: true, dur: 1024 }); }, error: e => { err = e; } });
+  const ae = new AudioEncoder({ output: c => { as.push({ data: raw(c), key: true, dur: 1024 }); }, error: e => { err = e; } });
   try {
     ve.configure(conf.video); ae.configure(conf.audio);
     const L = sound.getChannelData(0), R = sound.getChannelData(1), n = sound.length;
@@ -60,7 +60,7 @@ async function pack(conf, len, sound, live, tell) {  // 1コマずつ。待ち�
     }
     await Promise.all([ve.flush(), ae.flush()]); if (err) throw err; if (!live()) return null;
     const avcC = new Uint8Array(ArrayBuffer.isView(vd.description) ? vd.description.buffer.slice(vd.description.byteOffset, vd.description.byteOffset + vd.description.byteLength) : vd.description);
-    const asc = ad && ad.description ? new Uint8Array(ArrayBuffer.isView(ad.description) ? ad.description.buffer.slice(ad.description.byteOffset, ad.description.byteOffset + ad.description.byteLength) : ad.description) : new Uint8Array([0x11, 0x90]);
+    const asc = new Uint8Array([0x11, 0x90]);   // 音の説明書き（AAC-LC・48kHz・ステレオ）。端末がくれる物は形がまちまちで（iPhone は包み紙ごと来る）、そのまま入れると音が出ない
     const es = u8(3, 23 + asc.length, 0, 2, 0, 4, 15 + asc.length, 0x40, 0x15, 0, 0, 0, b32(160000), b32(160000), 5, asc.length, asc, 6, 1, 2), first = Math.min(...vs.map(x => x.ts)), un = 3000;
     vs.forEach((x, i) => { x.dur = un; x.cts = Math.round((x.ts - first) * FPS / 1e6) * un - i * un; });
     const V = { scale: FPS * un, s: vs, w: W, h: H, entry: box('avc1', zero(6), b16(1), zero(16), b16(W), b16(H), b32(0x480000), b32(0x480000), zero(4), b16(1), zero(32), b16(24), b16(65535), box('avcC', avcC)) };
@@ -72,7 +72,7 @@ const REC = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? 
 async function record(ctx, len, sound, live, tell) { // 再生しながら録る（番組と同じ長さだけ待つ）
   if (!REC) throw Error('no recorder'); await ctx.resume();
   const cv = document.createElement('canvas'), g = cv.getContext('2d', { alpha: false }); cv.width = W; cv.height = H; draw(g, COVER());
-  const st = cv.captureStream(FPS), d = ctx.createMediaStreamDestination(), s = ctx.createBufferSource(), got = []; s.buffer = sound; s.connect(d); d.stream.getAudioTracks().forEach(t => st.addTrack(t));
+  const d = ctx.createMediaStreamDestination(), s = ctx.createBufferSource(), hush = ctx.createGain(), st = new MediaStream([...cv.captureStream(FPS).getVideoTracks(), ...d.stream.getAudioTracks()]), got = []; s.buffer = sound; s.connect(d); hush.gain.value = 0; s.connect(hush).connect(ctx.destination);   // スピーカーにも（音量0で）つなぐ。つながないと音が動かない端末がある
   const r = new MediaRecorder(st, { mimeType: REC, videoBitsPerSecond: 9e6, audioBitsPerSecond: 160000 }); r.ondataavailable = e => { if (e.data.size) got.push(e.data); };
   return new Promise((ok, no) => { r.onerror = () => no(Error('rec')); r.onstop = () => { st.getTracks().forEach(t => t.stop()); ok(live() ? new Blob(got, { type: REC.split(';')[0] }) : null); };
     r.start(); s.start(); const t1 = ctx.currentTime; (function loop() { const t = ctx.currentTime - t1; if (!live() || t >= len) { try { s.stop(); } catch {} return r.stop(); } draw(g, t); tell(t / len); setTimeout(loop, 1000 / FPS - 6); })(); });
@@ -85,7 +85,7 @@ async function saveMovie() {
   const me = ++job, live = () => me === job, dlg = $('save'), key = JSON.stringify([cuts, tilt, SHOW, mem()]) + photoNo, tell = p => { if (live()) { $('pct').textContent = Math.floor(p * 100) + '%'; $('meter').firstChild.style.transform = 'scaleX(' + p + ')'; } };
   dlg.showModal(); if (movie && movieKey === key) return showMovie();
   $('making').hidden = false; $('ready').hidden = true; $('sttl').textContent = '動画を作っています'; $('mnote').textContent = 'この画面のまま、お待ちください。'; tell(0);
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();                                  // 録る端末では、押した時に用意しておく
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume().catch(() => {});                                  // 録る端末では、押した時に用意しておく
   try {
     if (!TK) await opLoad(SHOW.prog);
     const len = END + HOLD, sound = await mix(len, STOP, soundMarks()), conf = await canPack(); let b = null;
@@ -96,7 +96,7 @@ async function saveMovie() {
 }
 function showMovie() {
   const v = $('ready').querySelector('video'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(movie); v.muted = muted; v.play().catch(() => {});
-  $('making').hidden = true; $('ready').hidden = false; $('sttl').textContent = '動画ができました'; $('knote').textContent = '';
+  $('making').hidden = true; $('ready').hidden = false; $('sttl').textContent = '動画ができました'; $('knote').textContent = muted ? 'いまは音を消しています。保存する動画には、音が入っています。' : '';
   $('post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(TK ? cuts.map((c, i) => (i + 1) + '. ' + lines(c.text || '……', 99).join(' ')).join('\n') + '\n\n' + SITE + '\n\n#ツッコミ大喜利 #切り抜き記者' : (SHOW.text.trim() ? '【' + cuts[0].tag + '】' + lines(SHOW.text, 99).join(' ') + '\n\n' : '') + SITE + '\n\n#切り抜き記者');
   $('keep').lastElementChild.textContent = touch() && navigator.canShare && navigator.canShare({ files: [movie] }) ? '保存・共有する' : '保存する';
 }
