@@ -102,51 +102,134 @@ dialog::backdrop{background:#10141ca6}dialog[open]{animation:up .24s cubic-bezie
 </style></head><body>
 <!-- 遊び方とコツここから（tools/howto/add.py が入れる） -->
 <style>
-#gh-howto,#gh-howto *{all:revert;box-sizing:border-box;}
-#gh-howto{--p:#fffaf2;--t:#3a332c;--a:#b9520c;--l:#ecd9c3;position:fixed;inset:0;margin:auto;width:min(92vw,520px);max-width:none;height:fit-content;max-height:86vh;max-height:86dvh;padding:0;border:0;border-radius:18px;background:var(--p);color:var(--t);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 12px 50px rgba(0,0,0,.45);font:400 15px/1.75 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;letter-spacing:0;text-align:left;text-shadow:none;writing-mode:horizontal-tb;cursor:auto;user-select:text;-webkit-user-select:text;}
-#gh-howto.dark{--p:#1d1a18;--t:#e8e0d4;--a:#e2a765;--l:#453c33;}
+#gh-howto,#gh-howto *:not(svg,svg *){all:revert;box-sizing:border-box;}
+#gh-howto::before,#gh-howto::after,#gh-howto *::before,#gh-howto *::after{all:revert;content:none;}
+#gh-howto{--p:#ffffff;--t:#23262b;--s:#59606a;--a:#c2410c;--l:#e3e5e8;--f:#f4f5f7;position:fixed;inset:0;margin:auto;width:min(94vw,860px);max-width:none;height:fit-content;max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:20px;background:var(--p);color:var(--t);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 12px 50px rgba(0,0,0,.45);font:400 15px/1.7 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;letter-spacing:0;text-align:left;text-shadow:none;writing-mode:horizontal-tb;cursor:auto;user-select:text;-webkit-user-select:text;}
+#gh-howto.dark{--p:#1b1c20;--t:#f0f0ee;--s:#b4b6bb;--a:#f0a95c;--l:#3a3c43;--f:#27292f;}
 #gh-howto::backdrop{background:rgba(0,0,0,.6);}
-#gh-howto .hd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 10px 10px 20px;background:var(--p);border-bottom:1px solid var(--l);}
-#gh-howto h2{margin:0;font-size:18px;line-height:1.4;font-weight:800;}
-#gh-howto .bd{padding:14px 20px 20px;}
-#gh-howto h3{margin:18px 0 6px;font-size:16px;line-height:1.4;font-weight:800;color:var(--a);}
-#gh-howto p{margin:0;}
-#gh-howto ol,#gh-howto ul{margin:0;padding-left:1.5em;}
-#gh-howto li{margin:0 0 7px;}
-#gh-howto li::marker{color:var(--a);font-weight:800;}
-#gh-howto a{color:var(--a);font-weight:700;}
-#gh-howto .more{margin-top:14px;}
-#gh-howto button{font:800 15px/1 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;color:var(--t);cursor:pointer;touch-action:manipulation;}
-#gh-howto .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:22px;}
-#gh-howto .ok{display:block;width:100%;height:48px;margin-top:18px;border:2px solid var(--a);border-radius:999px;background:none;color:var(--a);}
-#gh-howto button:focus-visible,#gh-howto a:focus-visible{outline:3px solid var(--a);outline-offset:2px;}
 #gh-howto:focus{outline:none;}
+#gh-howto .hd{position:sticky;top:0;z-index:5;padding:8px 8px 10px 20px;background:var(--p);border-bottom:1px solid var(--l);}
+#gh-howto .tt{display:flex;align-items:center;justify-content:space-between;}
+#gh-howto h2{margin:0;font-size:19px;line-height:1.4;font-weight:800;}
+#gh-howto .nv{display:flex;gap:8px;padding-right:12px;}
+#gh-howto button{font:700 14px/1.2 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;color:var(--t);cursor:pointer;touch-action:manipulation;letter-spacing:0;}
+#gh-howto .nv button{flex:1;max-width:170px;min-height:40px;padding:4px 6px;border:0;border-radius:10px;background:var(--f);}
+#gh-howto .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:22px;}
+#gh-howto .bd{padding:18px 20px 22px;}
+#gh-howto p{margin:0;}
+#gh-howto .goal{font-size:18px;line-height:1.6;font-weight:800;text-wrap:pretty;}
+#gh-howto .lead{margin-top:6px;color:var(--s);}
+#gh-howto section{margin-top:30px;scroll-margin-top:112px;}
+#gh-howto h3{margin:0 0 14px;padding-bottom:6px;border-bottom:3px solid var(--a);font-size:20px;line-height:1.4;font-weight:800;}
+#gh-howto ol,#gh-howto ul{list-style:none;margin:0;padding:0;}
+#gh-howto li{margin:0;}
+#gh-howto b{display:block;font-size:16.5px;line-height:1.45;font-weight:800;text-wrap:pretty;}
+#gh-howto li p{margin-top:3px;font-size:15px;line-height:1.65;}
+#gh-howto .pic{position:relative;display:block;overflow:hidden;border-radius:12px;background:var(--f);}
+#gh-howto .pic::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(90,95,105,.28);pointer-events:none;}
+#gh-howto .pic img{display:block;width:100%;height:100%;object-fit:cover;}
+#gh-howto .st{display:grid;grid-template-columns:1fr;gap:26px 22px;}
+#gh-howto .st .pic{aspect-ratio:4/3;margin-bottom:10px;}
+#gh-howto .st .tx{display:grid;grid-template-columns:32px 1fr;column-gap:10px;}
+#gh-howto .st .n{width:32px;height:32px;border-radius:50%;background:var(--a);color:var(--p);font-size:17px;line-height:32px;font-weight:800;text-align:center;}
+#gh-howto .st b{padding-top:4px;}
+#gh-howto .it{display:grid;grid-template-columns:1fr;gap:0 24px;}
+#gh-howto .it li{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--l);}
+#gh-howto .it .pic{width:84px;height:84px;}
+#gh-howto .it .fit img{object-fit:contain;padding:6px;}
+#gh-howto .tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;font-size:12.5px;line-height:1.6;font-weight:700;vertical-align:2px;white-space:nowrap;}
+#gh-howto .good{background:#d9f2e1;color:#0c5a2b;}
+#gh-howto .bad{background:#fde0dd;color:#93190f;}
+#gh-howto .etc{background:var(--f);color:var(--t);}
+#gh-howto table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;}
+#gh-howto th,#gh-howto td{padding:9px 4px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top;}
+#gh-howto th{width:42%;font-weight:800;padding-right:12px;}
+#gh-howto .tp{display:grid;grid-template-columns:1fr;gap:18px 24px;}
+#gh-howto .tp li{display:grid;gap:12px;align-items:start;}
+#gh-howto .tp li.has{grid-template-columns:128px 1fr;}
+#gh-howto .tp .pic{width:128px;aspect-ratio:1;}
+#gh-howto .tp .no{padding-left:14px;border-left:4px solid var(--a);}
+#gh-howto .gh-more{margin-top:26px;}
+#gh-howto .gh-more a{color:var(--a);font-weight:700;}
+#gh-howto .ok{display:block;width:100%;max-width:360px;min-height:50px;margin:24px auto 0;border:0;border-radius:999px;background:var(--a);color:var(--p);font-size:16px;}
+#gh-howto button:focus-visible,#gh-howto a:focus-visible{outline:3px solid var(--a);outline-offset:2px;}
+#gh-howto .mk{position:absolute;left:var(--x);top:var(--y);width:0;height:0;pointer-events:none;}
+#gh-howto .mk svg{position:absolute;left:-15px;top:-5px;width:52px;height:62px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+#gh-howto .mk.l svg{left:-37px;transform:scaleX(-1);}
+#gh-howto .mk i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border:4px solid #fff;border-radius:50%;background:rgba(255,90,30,.45);box-shadow:0 0 0 2px rgba(0,0,0,.35);}
+#gh-howto .ring{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);border:4px solid #ff4a1c;border-radius:14px;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none;}
+#gh-howto .arw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#gh-howto .lb{position:absolute;left:8px;bottom:8px;padding:3px 10px;border-radius:8px;background:rgba(20,22,26,.85);color:#fff;font-size:13px;line-height:1.5;font-weight:700;}
+@media (prefers-reduced-motion:no-preference){
+#gh-howto .tap i{animation:ghT 1.8s ease-out infinite;}
+#gh-howto .hold i{animation:ghH 2.4s ease-in-out infinite;}
+#gh-howto .swipe{animation:ghS 2.2s ease-in-out infinite;}
+}
+@keyframes ghT{0%{transform:scale(.45);opacity:0;}25%{opacity:1;}70%,100%{transform:scale(1.15);opacity:0;}}
+@keyframes ghH{0%,100%{transform:scale(.7);}50%{transform:scale(1.15);}}
+@keyframes ghS{0%{left:var(--x);top:var(--y);opacity:0;}12%{opacity:1;}70%{left:var(--x2);top:var(--y2);opacity:1;}88%,100%{left:var(--x2);top:var(--y2);opacity:0;}}
+@media (min-width:700px){
+#gh-howto .bd{padding:24px 32px 30px;}
+#gh-howto .hd{padding-left:32px;}
+#gh-howto .st,#gh-howto .it,#gh-howto .tp{grid-template-columns:1fr 1fr;}
+#gh-howto .goal{font-size:21px;}
+#gh-howto .st.n3{grid-template-columns:1fr 1fr 1fr;}
+}
+@media (max-width:350px){
+#gh-howto .bd{padding:14px 14px 18px;}
+#gh-howto .hd{padding-left:14px;}
+#gh-howto .tp li.has{grid-template-columns:96px 1fr;}
+#gh-howto .tp .pic{width:96px;}
+#gh-howto .it li{grid-template-columns:72px 1fr;}
+#gh-howto .it .pic{width:72px;height:72px;}
+}
 a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 </style>
-<dialog id="gh-howto" tabindex="-1" aria-labelledby="gh-howto-h">
-<div class="hd"><h2 id="gh-howto-h">遊び方とコツ</h2><button type="button" class="x" aria-label="とじる">✕</button></div>
+<dialog id="gh-howto" tabindex="-1" style="--a:#b3261e" aria-labelledby="gh-howto-h">
+<div class="hd"><div class="tt"><h2 id="gh-howto-h">遊び方とコツ</h2><button type="button" class="x" aria-label="とじる">✕</button></div><div class="nv"><button type="button" value="0">遊び方</button><button type="button" value="1">番組</button><button type="button" value="2">大喜利</button><button type="button" value="3">コツ</button></div></div>
 <div class="bd">
-<p>写真の一部にぐっと寄り、見出しをつけて、なんでもない写真を大事件のニュースに変える遊びです。最後に写真の全体が映り、正体がバレます。</p>
+<p class="goal">写真の一部にぐっと寄り、見出しをつけて、なんでもない写真を大事件のニュースに変える遊びです。最後に写真の全体が映り、正体がバレます。</p>
+<section>
 <h3>遊び方</h3>
-<ol>
-  <li>「好きな画像を入れる」で写真をえらびます。「見本の写真でためす」でも始められます。画像は、どこにも送られません。</li>
-  <li>写真を動かして、見せる所を決めます。スマホは1本指で動かし、2本指で拡大や回転をします。パソコンは、つかんで動かし、ホイールで寄ります。</li>
-  <li>画面の文字を押すと、見出しや下の文章を書きかえられます。迷ったら「案から選ぶ」を押します。</li>
-  <li>「＋文章」で、場所と文章の組を、合わせて3つまで作れます。番組と、バレた時の反応も選べます。</li>
-  <li>「放送する」を押すとニュースが流れます。終わりに、写真の何%を見せたかが出ます。「動画にする」で保存もできます。</li>
-  <li>「ツッコミ大喜利」では、お題の絵の気になる所を押して、ひとことツッコみます。</li>
+<ol class="st n3">
+<li><span class="pic"><img src="howto/s1.webp" alt="写真をえらぶ" width="780" height="585" loading="lazy" decoding="async"><span class="mk tap" style="--x:85%;--y:52%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span></span><div class="tx"><span class="n">1</span><div><b>写真をえらぶ</b><p>「見本の写真でためす」か「好きな画像を入れる」から始めます。画像は、どこにも送られません。</p></div></div></li>
+<li><span class="pic"><img src="howto/s2.webp" alt="動かして、見せる所を決める" width="780" height="585" loading="lazy" decoding="async"><svg class="arw" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M288 126L226 173" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M208 186L217 162L234 184Z" fill="#ff4a1c" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M288 126L226 173" stroke="#ff4a1c" stroke-width="7" stroke-linecap="round"/><path d="M208 186L217 162L234 184Z" fill="#ff4a1c"/></svg><span class="mk swipe" style="--x:72%;--y:42%;--x2:52%;--y2:62%"><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span class="ring" style="--x:19%;--y:34%;--w:22%;--h:23%"></span></span><div class="tx"><span class="n">2</span><div><b>動かして、見せる所を決める</b><p>1本指で動かし、2本指で拡大や回転をします。左上の小さな絵で、今どこを見せているか分かります。パソコンはつかんで動かし、ホイールで寄ります。</p></div></div></li>
+<li><span class="pic"><img src="howto/s3.webp" alt="文字を押して、見出しを書く" width="780" height="585" loading="lazy" decoding="async"><span class="mk tap l" style="--x:91%;--y:53%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span></span><div class="tx"><span class="n">3</span><div><b>文字を押して、見出しを書く</b><p>下の文章や時刻、番組名も、押せば書きかえられます。迷ったら「案から選ぶ」を押します。</p></div></div></li>
+<li><span class="pic"><img src="howto/s4.webp" alt="文章を足す、番組をえらぶ" width="780" height="585" loading="lazy" decoding="async"><span class="ring" style="--x:24%;--y:49%;--w:15%;--h:25%"></span><span class="mk tap" style="--x:71%;--y:75%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span></span><div class="tx"><span class="n">4</span><div><b>文章を足す、番組をえらぶ</b><p>「＋文章」で、場所と文章の組を3つまで作れます。番組を変えると、画面の見た目と曲が変わります。</p></div></div></li>
+<li><span class="pic"><img src="howto/s5.webp" alt="「放送する」を押す" width="540" height="405" loading="lazy" decoding="async"><span class="mk tap" style="--x:84%;--y:69%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span></span><div class="tx"><span class="n">5</span><div><b>「放送する」を押す</b><p>作ったニュースが、15秒ほどの番組になって流れます。</p></div></div></li>
+<li><span class="pic"><img src="howto/s6.webp" alt="全体が映って、正体がバレる" width="780" height="585" loading="lazy" decoding="async"><span class="mk tap" style="--x:84%;--y:78%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span class="ring" style="--x:50%;--y:34%;--w:78%;--h:16%"></span></span><div class="tx"><span class="n">6</span><div><b>全体が映って、正体がバレる</b><p>終わりに、写真の何%を見せたかが出ます。「動画にする」で保存できます。</p></div></div></li>
 </ol>
-<h3>コツ</h3>
-<ul>
-  <li>物の輪かくが入ると、すぐ正体が分かります。毛や穴、模様だけが見える所まで寄ると、別の物に見えてきます。</li>
-  <li>見出しには、見えている物の名前を書かないほうが、全体が映った時の落差が大きくなります。</li>
-  <li>文章を足したら、見せる場所も変えましょう。同じ事件の別の証拠に見えて、話が大きくなります。</li>
-  <li>大きくて細かい写真ほど、深く寄れます。小さい画像は、寄れる所が早めに止まります。</li>
-  <li>右の「回す」で向きを変えると、見なれた物でも何か分かりにくくなります。</li>
-  <li>ツッコミは、小さくて見落としそうな所に入れると、一気に寄った時におどろきが出ます。</li>
+</section>
+<section>
+<h3>番組</h3>
+<ul class="it">
+<li><span class="pic"><img src="howto/i_night.webp" alt="夜の報道" width="320" height="320" loading="lazy" decoding="async"></span><div><b>夜の報道<span class="tag etc">番組</span></b><p>落ち着いた、ふつうのニュースです。</p></div></li>
+<li><span class="pic"><img src="howto/i_special.webp" alt="緊急特番" width="320" height="320" loading="lazy" decoding="async"></span><div><b>緊急特番<span class="tag etc">番組</span></b><p>赤い帯に黄色い文字の、大さわぎの番組です。</p></div></li>
+<li><span class="pic"><img src="howto/i_morning.webp" alt="朝の番組" width="320" height="320" loading="lazy" decoding="async"></span><div><b>朝の番組<span class="tag etc">番組</span></b><p>丸い文字の、明るい番組です。</p></div></li>
+<li><span class="pic"><img src="howto/i_maji.webp" alt="バレた時" width="320" height="320" loading="lazy" decoding="async"></span><div><b>バレた時<span class="tag etc">反応</span></b><p>正体が見えた時のアナウンサーを、「真顔でこらえる」と「まばたきが増える」からえらべます。</p></div></li>
+<li><span class="pic"><img src="howto/i_words.webp" alt="ことばの案" width="320" height="320" loading="lazy" decoding="async"></span><div><b>ことばの案<span class="tag etc">見出し</span></b><p>見出しだけで12こあります。押すだけで入ります。</p></div></li>
 </ul>
-<p class="more"><a href="https://gunhana.com/games/kirinuki-kisha.html" target="_blank" rel="noopener">このゲームのくわしい紹介を読む</a></p>
-<button type="button" class="ok">とじる</button>
+</section>
+<section>
+<h3>大喜利</h3>
+<ul class="it">
+<li><span class="pic"><img src="howto/o1.webp" alt="お題をえらぶ" width="287" height="287" loading="lazy" decoding="async"></span><div><b>お題をえらぶ<span class="tag etc">1</span></b><p>最初の画面の「ツッコミ大喜利」から。へんな所だらけの絵が4枚あります。自分の写真でもできます。</p></div></li>
+<li><span class="pic"><img src="howto/o2.webp" alt="気になる所を押す" width="320" height="320" loading="lazy" decoding="async"><span class="mk tap" style="--x:82%;--y:72%"><i></i><svg viewBox="0 0 52 62" aria-hidden="true"><path d="M15 6c3 0 5 2 5 5v17c1-2 8-2 8 2 1-2 8-2 8 2 1-2 8-1 8 4v9c0 9-6 15-15 15-7 0-11-3-14-8L6 41c-2-4 2-7 5-4V11c0-3 1-5 4-5z" fill="#fff" stroke="#23262b" stroke-width="2.5" stroke-linejoin="round"/></svg></span></span><div><b>気になる所を押す<span class="tag etc">2</span></b><p>押した所へ、一気に寄ります。</p></div></li>
+<li><span class="pic"><img src="howto/o3.webp" alt="ツッコむ" width="320" height="320" loading="lazy" decoding="async"></span><div><b>ツッコむ<span class="tag etc">3</span></b><p>ひとこと書いて「ツッコむ」を押すと、文字が飛び出します。3つまで入れられます。</p></div></li>
+</ul>
+</section>
+<section>
+<h3>コツ</h3>
+<ul class="tp">
+<li class="has"><span class="pic"><img src="howto/t1.webp" alt="輪かくが見えない所まで寄る" width="320" height="320" loading="lazy" decoding="async"></span><div><b>輪かくが見えない所まで寄る</b><p>物の形が入ると、すぐ正体が分かります。毛や穴、模様だけにすると、別の物に見えてきます。</p></div></li>
+<li class="has"><span class="pic"><img src="howto/t2.webp" alt="見出しに、物の名前を書かない" width="320" height="320" loading="lazy" decoding="async"><span class="ring" style="--x:50%;--y:76%;--w:97%;--h:28%"></span></span><div><b>見出しに、物の名前を書かない</b><p>見えている物を別の何かに見立てると、全体が映った時の落差が大きくなります。</p></div></li>
+<li class="has"><span class="pic"><img src="howto/t3.webp" alt="文章を足したら、場所も変える" width="320" height="320" loading="lazy" decoding="async"><span class="ring" style="--x:33%;--y:80%;--w:60%;--h:34%"></span></span><div><b>文章を足したら、場所も変える</b><p>同じ事件の別の証拠に見えて、話が大きくなります。</p></div></li>
+<li class="has"><span class="pic"><img src="howto/t4.webp" alt="「回す」で向きを変える" width="320" height="320" loading="lazy" decoding="async"><span class="ring" style="--x:70%;--y:54%;--w:46%;--h:26%"></span></span><div><b>「回す」で向きを変える</b><p>見なれた物でも、何か分かりにくくなります。</p></div></li>
+<li class="no"><div><b>大きくて細かい写真をえらぶ</b><p>深くまで寄れます。小さい画像は、早めに止まります。</p></div></li>
+</ul>
+</section>
+<p class="gh-more"><a href="https://gunhana.com/games/kirinuki-kisha.html" target="_blank" rel="noopener">このゲームのくわしい紹介を読む</a></p>
+<button type="button" class="ok">とじて遊ぶ</button>
 </div>
 </dialog>
 <script>
@@ -162,7 +245,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   function close() { if (d.close) d.close(); else d.removeAttribute('open'); }
   ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown', 'keyup', 'click'].forEach(function (t) {
     addEventListener(t, function (e) {
-      var btn = near(e, '.gh-howto-open');
+      var btn = near(e, '.gh-howto-open'), go;
       if (!d.open && (!btn || /move|wheel/.test(t))) return;
       e.stopImmediatePropagation();
       if (!d.open) {
@@ -170,7 +253,8 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
       } else if (t === 'click') {
         if (btn) e.preventDefault();
         else if (e.target === d) { var r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); }
-        else if (near(e, '#gh-howto button')) close();
+        else if ((go = near(e, '#gh-howto .nv button'))) d.querySelectorAll('section')[+go.value].scrollIntoView({ block: 'start' });
+        else if (near(e, '#gh-howto .x,#gh-howto .ok')) close();
       }
     }, { capture: true, passive: false });
   });
