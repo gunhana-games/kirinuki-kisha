@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ja"><head><meta charset="utf-8">
+<script src="lang/lang.js?v=d80ab4c"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>切り抜き記者</title>
 <meta name="description" content="自分の写真のどこを見せるかと見出しだけで、大事件をでっち上げる。最後にカメラが引いて、全部バレる。ニュース番組の動画が作れる、ブラウザの無料ゲーム。">
 <meta property="og:type" content="website">
@@ -69,7 +70,7 @@ header .key{min-height:36px;font-size:13px;padding:2px 11px}
  .go #edit{grid-template-columns:auto minmax(340px,440px);gap:12px 30px;align-content:center;justify-content:center;min-height:100dvh}header{grid-column:1/3}
  #stage{height:min(calc(100dvh - 92px),760px,calc((100vw - 415px)*1.25))}.ctl{background:var(--panel);border-radius:16px;padding:24px;gap:26px;align-content:center;box-shadow:0 3px 0 var(--edge),0 12px 24px #0002}#map{width:112px}
  #slots{flex-wrap:wrap;gap:11px;overflow:visible}#slots .cut{width:68px;height:85px}#slots .add{width:62px;height:85px}#slots span{font-size:12px;line-height:18px}#progs{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;overflow:visible}#progs .key{min-height:44px;font-size:14px;padding:4px 4px}.ctl{gap:20px}#go{min-height:72px;font-size:24px}
- #top{max-width:none;grid-template-columns:auto 400px;gap:16px 54px;justify-content:center;grid-template-rows:1fr repeat(6,auto) 1fr;min-height:100dvh}#top .case{grid-area:1/1/9/2;height:min(82dvh,640px,calc((100vw - 510px)*1.25));align-self:center}#top>:not(.case){grid-column:2}#top h1{align-self:end;font-size:62px}#top p{font-size:25px}#top [data-gh-member]{align-self:start}
+ #top{max-width:none;grid-template-columns:auto 400px;gap:16px 54px;justify-content:center;grid-template-rows:1fr repeat(7,auto) 1fr;min-height:100dvh}#top .case{grid-area:1/1/10/2;height:min(82dvh,640px,calc((100vw - 510px)*1.25));align-self:center}#top>:not(.case){grid-column:2}#top h1{align-self:end;font-size:62px}#top p{font-size:25px}#top [data-gh-member]{align-self:start}
 }
 
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;background:var(--panel);color:var(--ink);border-radius:18px 18px 0 0;max-height:82dvh;overscroll-behavior:contain}
@@ -98,6 +99,9 @@ dialog::backdrop{background:#10141ca6}dialog[open]{animation:up .24s cubic-bezie
 
 #save .in{padding:0 18px 22px;display:grid;gap:13px;justify-items:center;text-align:center}#save video{max-width:100%;height:min(46dvh,420px);aspect-ratio:4/5;background:#000;border-radius:6px}
 #meter{width:100%;height:14px;border-radius:7px;background:#c9c0ac;overflow:hidden}#meter i{display:block;height:100%;background:var(--red);transform-origin:0 0;transform:scaleX(0)}#pct{font:400 46px/1 KkDela}
+/* 英語は字数が多いので、題名とボタンの字を小さくする */
+html:lang(en) #top h1{font-size:clamp(22px,7.1vw,30px)}html:lang(en) #top p{font:400 17px/1.4 KkGothic;text-align:center}html:lang(en) #home{font-size:13px;min-width:0}html:lang(en) .red{font-size:17px}html:lang(en) #tk{font-size:13px}
+@media(max-width:389px){html:lang(en) #home{font-size:11px}}@media(min-width:820px){html:lang(en) #top h1{font-size:34px}html:lang(en) #home{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <!-- 遊び方とコツここから（tools/howto/add.py が入れる） -->
@@ -279,7 +283,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 <main id="top"><h1>切り抜き記者</h1><div class="case"><canvas id="demo" width="540" height="675" aria-label="猫の写真に寄って大事件に見せ、引くと正体が分かる見本"></canvas></div><p>どんな写真も、寄れば大事件。</p>
 <button class="red" id="mine"><svg class="i"><use href="#s-img"/></svg>好きな画像を入れる</button>
 <div class="duo"><button class="key" id="tk">ツッコミ大喜利</button><button class="key" id="try">見本の写真でためす</button></div><div class="row"><button class="key" id="cont" hidden>前のつづき</button></div><div class="note">画像は、どこにも送られません。</div>
-<div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div><div data-gh-member></div></main>
+<div data-gh-lang></div><div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div><div data-gh-member></div></main>
 
 <div id="edit"><header><button id="home" aria-label="最初の画面へもどる"><svg class="i"><use href="#s-back"/></svg><span>切り抜き記者</span></button><button class="key" id="snd" aria-label="音"><svg class="i"><use href="#s-on"/></svg></button><button class="key" id="change"><svg class="i"><use href="#s-img"/></svg>画像をかえる</button></header>
 <div class="case" id="stage"><div id="scr"><canvas id="prev" width="1080" height="1350" aria-label="放送される画面。写真は動かせる。文字は押すと書きかえられる"></canvas>
@@ -307,7 +311,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 <dialog id="save" aria-label="動画"><div class="dh"><span id="sttl">動画を作っています</span><button class="x" data-close aria-label="閉じる"><svg class="i"><use href="#s-x"/></svg></button></div>
 <div class="in" id="making"><div id="pct">0%</div><div id="meter"><i></i></div><div class="note" id="mnote"></div></div>
 <div class="in" id="ready" hidden><video playsinline controls loop></video><button class="red" id="keep"><svg class="i"><use href="#s-dl"/></svg><span>保存する</span></button><a class="key" id="post" target="_blank" rel="noopener">Xの投稿画面を開く</a><div class="note" id="knote" aria-live="polite"></div></div></dialog>
-<script src="scenes.js?v=46"></script><script>if(location.protocol==='file:')document.write('<script src="assets/embed.js"><\/script>')</script><script src="look.js?v=46"></script><script src="opener.js?v=46"></script><script src="tsukkomi.js?v=46"></script><script src="main.js?v=46"></script><script src="save.js?v=46"></script><script src="swipe.js?v=46"></script>
+<script src="scenes.js?v=47"></script><script>if(location.protocol==='file:')document.write('<script src="assets/embed.js"><\/script>')</script><script src="look.js?v=47"></script><script src="opener.js?v=47"></script><script src="tsukkomi.js?v=47"></script><script src="main.js?v=47"></script><script src="save.js?v=47"></script><script src="swipe.js?v=47"></script>
 <script>window.GH_PERKS=[["月550円",["番組 2つ（昭和のニュース・怪奇特番）","バレた時の反応 3つ（笑いをこらえる・二度見する・原稿で顔をかくす）","結果の画面と動画に「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ オチのちがう番組 3つ（通販番組・スポーツ中継・記者会見）"]]]</script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 <!-- アクセス解析ここから -->

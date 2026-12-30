@@ -55,3 +55,13 @@ const HEADLINES = [
 // ことばの案。押した文字の種類ごと
 const IDEAS = { text: HEADLINES, tag: ['速報', '独自', '緊急', '衝撃', '悲報', '朗報', '中継', '独占入手', 'ついに解明'], sub: [...NEWS, '「長年見てきたが、これは初めてだ」', '現在、立ち入りが制限されています。', '近所の人「いつもの事ですよ」', '映像には、決定的な瞬間が。'],
   place: ['中継　切抜市', '現場上空', 'きょう午前', '記者が見た', '再現映像', '極秘入手', '5分前'], credit: ['視聴者提供', '提供：近所の人', '資料映像', '記者撮影', '※個人の感想です'], clock: ['7:02', '11:59', '21:02', '25:30'], name: ['切抜テレビ', 'ニュース切抜', 'モーニング切抜', '報道の切り口'] };
+// ---- ほかの言語 ----
+// もとからの言葉は、ここで先に訳しておく。だから、この後 SHOW や cuts に入る日本語は、使う人が自分で書いた物だけ
+const LANG = ghLang.id, LSX = LANG === 'ja' ? '' : '_' + LANG;   // LSX：覚えておく場所を、言語ごとに分ける
+if (LANG !== 'ja') {
+  (function deep(o) { for (const k in o) if (typeof o[k] === 'string') o[k] = T(o[k]); else if (o[k] && typeof o[k] === 'object') deep(o[k]); })([PROGS, BASE, FIXED, REACTS, PLANS, SAMPLES, ODAI, TKIDEAS, HINT, HEADLINES, IDEAS]);
+  const p = { en: ['$9,800', '$980', '$98', '$9.80', '98¢'], ko: ['980만', '98만', '9만8천', '9,800', '980'] }[LANG]; if (p) PROGS.shop.prices = p;
+}
+// 使う人が書いた文字は、訳さない。間に「幅0の印」をはさむと、絵に描く時に、辞書の言葉と同じにならない（見た目は変わらない）
+const raw = s => LANG === 'ja' || !/[\u3040-\u30ff\u3400-\u9fff\u3005]/.test(s) ? s : ['', ...String(s).replace(/\u200b/g, ''), ''].join('\u200b');
+const SPACED = LANG === 'en' || LANG === 'ko', GAP = SPACED ? ' ' : '　', LONG = { en: 2, ko: 1.3 }[LANG] || 1;   // 空白で分ける言語、2行を1行につなぐ時の間、1行に入る字数の倍率

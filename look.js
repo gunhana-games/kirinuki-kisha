@@ -5,10 +5,10 @@ const F = () => FONTS[SHOW.font].css, A = () => COLORS[SHOW.color].a, DK = () =>
 const hit = (key, x, y, w, h, size) => { if (HIT && key) HIT.push({ key, x, y, w, h, size }); };
 const val = (key, v) => { v = (v || '').trim(); return v || (HIT ? HINT[key] || '' : ''); };          // 空の文字は、編集中だけ薄く出す
 const ghost = (g, v) => { g.globalAlpha *= HIT && !(v || '').trim() ? .5 : 1; };
-function lines(s, m = 9) { s = s.trim(); if (s.includes('\n')) return s.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2); if (s.length <= m) return [s]; const mid = s.length / 2, near = f => [...s].map((_, i) => f(s[i], s[i + 1] || '') ? i + 1 : 0).filter(i => i > s.length * .3 && i < s.length * .72).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0], cut = near(a => /[、。！？!? 　」]/.test(a)) || near((a, b) => /[ぁ-ん]/.test(a) && /[^ぁ-んー、。！？」）]/.test(b));   // 句読点か、ひらがなの後で折る
+function lines(s, m = 9) { s = s.trim(); if (s.includes('\n')) return s.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2); if (s.length <= m * LONG) return [s]; if (SPACED) { const h = s.length / 2, k = [...s].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0).sort((a, b) => Math.abs(a - h) - Math.abs(b - h))[0]; return k ? [s.slice(0, k), s.slice(k + 1)] : [s]; } const mid = s.length / 2, near = f => [...s].map((_, i) => f(s[i], s[i + 1] || '') ? i + 1 : 0).filter(i => i > s.length * .3 && i < s.length * .72).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0], cut = near(a => /[、。！？!? 　」]/.test(a)) || near((a, b) => /[ぁ-ん]/.test(a) && /[^ぁ-んー、。！？」）]/.test(b));   // 句読点か、ひらがなの後で折る
   let k = cut || Math.ceil(mid); if (!cut) while (k < s.length - 1 && /[ーぁぃぅぇぉっゃゅょァィゥェォッャュョ、。！？」）]/.test(s[k])) k++; return [s.slice(0, k).trim(), s.slice(k).trim()]; }
 function fit(g, s, size, max, font) { g.font = size + 'px ' + font; const w = g.measureText(s).width; if (w > max) { size *= max / w; g.font = size + 'px ' + font; } return size; }
-function word(g, s, x, y, size, o = {}) {            // 1行。o：font, max, align, fill, line（ふちの色と太さの組）
+function word(g, s, x, y, size, o = {}) { s = raw(s);   // 1行。o：font, max, align, fill, line（ふちの色と太さの組）
   g.textAlign = o.align || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; fit(g, s, size, o.max || W, o.font || SANS);
   for (const [c, w] of o.line || []) { g.lineWidth = w; g.strokeStyle = c; g.strokeText(s, x, y); } g.fillStyle = o.fill || '#fff'; g.fillText(s, x, y); return g.measureText(s).width;
 }
@@ -22,12 +22,12 @@ function bug(g, c, s) {
   else { g.fillStyle = shade(g, 0, 0, 0, 230, '#0007', '#0000'); g.fillRect(0, 0, W, 230); }
   const cl = val('clock', SHOW.clock), nm = val('name', SHOW.name), y = bar ? 52 : 74; let mark = 44;
   if (cl) { g.save(); ghost(g, SHOW.clock); const w = word(g, cl, 42, y, bar ? 70 : 88, { max: 330, line: SH }); mark = 42 + w + 20; hit('clock', 32, y - 46, w + 20, 88, 80); g.restore(); }
-  word(g, '切り抜き記者', mark, bar ? 64 : 92, 25, { line: [['#0009', 6]] });
-  if (nm) { g.save(); ghost(g, SHOW.name); g.font = '38px ' + SANS; const w = Math.min(430, g.measureText(nm).width) + 44, x = W - 36 - w, h = 62;
+  word(g, T('切り抜き記者'), mark, bar ? 64 : 92, 25, { line: [['#0009', 6]] });
+  if (nm) { g.save(); ghost(g, SHOW.name); g.font = '38px ' + SANS; const w = Math.min(430, g.measureText(raw(nm)).width) + 44, x = W - 36 - w, h = 62;
     if (k === 'wide') { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 5, y - h / 2 - 5, w + 10, h + 10, 36); g.fill(); g.fillStyle = A(); g.beginPath(); g.roundRect(x, y - h / 2, w, h, 31); g.fill(); }
     else if (k === 'houdou') { g.fillStyle = shade(g, x, 0, x + w, 0, A(), DK()); g.beginPath(); g.moveTo(x + 14, y - h / 2); g.lineTo(x + w, y - h / 2); g.lineTo(x + w - 14, y + h / 2); g.lineTo(x, y + h / 2); g.fill(); }
     word(g, nm, x + w / 2, y + 1, 38, { max: 430, align: 'center', line: old || bar ? [['#0008', 8]] : [] }); hit('name', x, y - 36, w, 72, 38); g.restore(); }
-  if (c) { const pl = val('place', SHOW.place); if (pl) { g.save(); ghost(g, SHOW.place); const a = out((s - .35) * 4); g.globalAlpha *= a; g.translate((1 - a) * 120, 0); g.font = '36px ' + SANS; const w = Math.min(560, g.measureText(pl).width) + 58, x = W - 36 - w, y1 = bar ? 128 : 122, h = 60;
+  if (c) { const pl = val('place', SHOW.place); if (pl) { g.save(); ghost(g, SHOW.place); const a = out((s - .35) * 4); g.globalAlpha *= a; g.translate((1 - a) * 120, 0); g.font = '36px ' + SANS; const w = Math.min(560, g.measureText(raw(pl)).width) + 58, x = W - 36 - w, y1 = bar ? 128 : 122, h = 60;
       if (!old) { g.fillStyle = '#fffffff0'; g.fillRect(x, y1, w, h); g.fillStyle = A(); g.fillRect(x, y1, 14, h); }
       word(g, pl, x + w / 2 + 7, y1 + h / 2 + 1, 36, { max: 560, align: 'center', fill: old ? '#fff' : '#141a28', line: old ? SH : [] }); hit('place', x, y1 - 4, w, h + 8, 36); g.restore(); } }
   g.restore();
@@ -41,7 +41,7 @@ function strip(g, key, text, s, s2 = 9) {             // s2：文章が替わっ
   if (k === 'kinkyu') { g.fillStyle = '#fff'; g.fillRect(0, y, W, SUBH); g.fillStyle = A(); g.fillRect(0, H - 10, W, 10); }
   if (k === 'wide') { g.fillStyle = A(); g.fillRect(0, y, W, SUBH); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(18, y + 14, W - 36, SUBH - 28, 16); g.fill(); }
   if (k === 'doc' || k === 'showa') { g.fillStyle = '#000c'; g.fillRect(0, y, W, SUBH); }
-  const q2 = out(s2 * 4); g.beginPath(); g.rect(0, y, W, SUBH); g.clip(); g.globalAlpha *= q2; g.translate(0, (1 - q2) * 46); ghost(g, text); g.font = '48px ' + SANS; const L = v.includes('\n') || g.measureText(v).width > W - 90 ? lines(v, 20) : [v], z = L.length > 1 ? 40 : 48;
+  const q2 = out(s2 * 4); g.beginPath(); g.rect(0, y, W, SUBH); g.clip(); g.globalAlpha *= q2; g.translate(0, (1 - q2) * 46); ghost(g, text); g.font = '48px ' + SANS; const L = v.includes('\n') || g.measureText(raw(v)).width > W - 90 ? lines(v, 20) : [v], z = L.length > 1 ? 40 : 48;
   L.forEach((q, i) => word(g, q, W / 2, y + SUBH / 2 + (i - (L.length - 1) / 2) * 48 + 2, z, { max: W - 90, align: 'center', fill: k === 'kinkyu' || k === 'wide' ? '#141a28' : '#fff' }));
   hit(key, 24, H - SUBH + 6, W - 48, SUBH - 12, z); g.restore();
 }
@@ -60,11 +60,11 @@ function head(g, c, s) {
       if (k === 'wide') word(g, q, W / 2, Y - 4, 124, { font: F(), max: W - 90, align: 'center', fill: hi, line: [['#fff', 36], [A(), 24]] });
       if (k === 'showa') word(g, q, W / 2, Y - 3, 106, { font: F(), max: W - 120, align: 'center', fill: '#141414' });
       if (k === 'doc') word(g, q, 54, Y, 122, { font: F(), max: W - 108, line: [['#000c', 16]] }); }); g.restore(); hit('text', 34, y + 8, W - 68, bh - 14, 112); }
-  if (tg) { g.save(); ghost(g, c.tag); g.globalAlpha *= a; g.font = '50px ' + SANS; const w = Math.min(520, g.measureText(tg).width) + 56, h = 76, x = k === 'kinkyu' || k === 'wide' ? (W - w) / 2 : k === 'doc' ? 54 : 0, ty = y - h - (k === 'doc' || k === 'wide' ? 8 : k === 'kinkyu' ? 8 : 0);
+  if (tg) { g.save(); ghost(g, c.tag); g.globalAlpha *= a; g.font = '50px ' + SANS; const w = Math.min(520, g.measureText(raw(tg)).width) + 56, h = 76, x = k === 'kinkyu' || k === 'wide' ? (W - w) / 2 : k === 'doc' ? 54 : 0, ty = y - h - (k === 'doc' || k === 'wide' ? 8 : k === 'kinkyu' ? 8 : 0);
     g.translate(-(1 - a) * 200, 0); g.fillStyle = k === 'kinkyu' ? '#ffee3d' : k === 'houdou' ? shade(g, 0, ty, 0, ty + h, A(), DK()) : A();
     if (k === 'wide') { g.beginPath(); g.roundRect(x, ty, w, h, 38); g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); } else g.fillRect(x, ty, w, h);
     word(g, tg, x + w / 2, ty + h / 2 + 2, 50, { max: 520, align: 'center', fill: k === 'kinkyu' ? DK() : '#fff' }); hit('tag', x, ty, w, h - 4, 50); g.restore(); }
-  const cr = val('credit', SHOW.credit); if (cr) { g.save(); ghost(g, SHOW.credit); g.globalAlpha *= b; g.font = '30px ' + SANS; const w = Math.min(400, g.measureText(cr).width), Y = y - 34 - (k === 'wide' ? 16 : 0); word(g, cr, W - 36, Y, 30, { max: 400, align: 'right', line: SH }); hit('credit', W - 52 - w, Y - 28, w + 32, 56, 30); g.restore(); }
+  const cr = val('credit', SHOW.credit); if (cr) { g.save(); ghost(g, SHOW.credit); g.globalAlpha *= b; g.font = '30px ' + SANS; const w = Math.min(400, g.measureText(raw(cr)).width), Y = y - 34 - (k === 'wide' ? 16 : 0); word(g, cr, W - 36, Y, 30, { max: 400, align: 'right', line: SH }); hit('credit', W - 52 - w, Y - 28, w + 32, 56, 30); g.restore(); }
   if (k === 'houdou' && s > .5 && s < 1.3) { g.save(); g.beginPath(); g.rect(0, y, W, bh); g.clip(); const x = (s - .5) / .8 * (W + 500) - 250; g.transform(1, 0, -.35, 1, 0, 0); g.globalAlpha = .55; g.fillStyle = shade(g, x + 200, 0, x + 380, 0, '#cfe0ff00', '#cfe0ff', '#cfe0ff00'); g.fillRect(x + 200, 0, 180, H); g.restore(); }   // 帯の上を光が1回走る
   g.restore();
 }
@@ -75,7 +75,7 @@ function flash(g, t) {                               // 記者会見のフラッ
 }
 function burst(g, x, y, R, n, s, old) {              // 通販の値札。n は PROGS の prices の番号
   const v = PROGS.shop.prices[n], z = 1 + .3 * (1 - out(s * 5)); if (s < 0) return; g.save(); g.translate(x, y); g.scale(z, z); g.rotate(-.07); g.beginPath(); for (let i = 0; i < 40; i++) { const r = R * (i % 2 ? .87 : 1), a = i / 20 * Math.PI; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffe321'; g.strokeStyle = '#fff'; g.lineWidth = R * .07; g.lineJoin = 'round'; g.stroke(); g.fill();
-  word(g, old ? 'さらに値下げ' : '特別価格', 0, -R * .5, R * .27, { font: 'KkDela', max: R * 1.4, align: 'center', fill: '#1c2230' }); word(g, v, 0, R * .04, R * .7, { font: 'KkDela', max: R * 1.52, align: 'center', fill: '#d3121b', line: [['#fff', R * .09]] }); word(g, '円', 0, R * .56, R * .3, { font: 'KkDela', align: 'center', fill: '#d3121b' }); g.restore();
+  word(g, T(old ? 'さらに値下げ' : '特別価格'), 0, -R * .5, R * .27, { font: 'KkDela', max: R * 1.4, align: 'center', fill: '#1c2230' }); word(g, v, 0, R * .04, R * .7, { font: 'KkDela', max: R * 1.52, align: 'center', fill: '#d3121b', line: [['#fff', R * .09]] }); word(g, T('円'), 0, R * .56, R * .3, { font: 'KkDela', align: 'center', fill: '#d3121b' }); g.restore();
 }
 function circle(g, s) {                              // スポーツ中継の、手がきの丸。決定的な所をかこむ
   const a = clamp((s - .8) / .7, 0, 1); if (a <= 0) return; g.save(); g.beginPath(); for (let i = 0; i <= 60 * a; i++) { const q = -2.2 + i / 60 * 6.9, k = 1 + i / 60 * .07; g.lineTo(W / 2 + Math.cos(q) * 300 * k, 500 + Math.sin(q) * 235 * k); } g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0007'; g.lineWidth = 24; g.stroke(); g.strokeStyle = '#ffee3d'; g.lineWidth = 14; g.stroke(); g.restore();
@@ -91,7 +91,7 @@ function frame(g, c, s, s2) { if (SHOW.kind === 'sport') circle(g, s); bug(g, c,
 // ---- スタジオの間、机の前に残る見出し。モニターには文字をかさねない ----
 const SIDE = 88;
 function side(g, s) {
-  const t = lines(SHOW.text, 99).join('　'), a = out(s * 3.5), k = SHOW.look, y = H - SUBH - SIDE; if (!t || a <= 0) return; g.save(); g.beginPath(); g.rect(0, y - 8, W * a, SIDE + 8); g.clip();
+  const t = lines(SHOW.text, 99).join(GAP), a = out(s * 3.5), k = SHOW.look, y = H - SUBH - SIDE; if (!t || a <= 0) return; g.save(); g.beginPath(); g.rect(0, y - 8, W * a, SIDE + 8); g.clip();
   if (k === 'kinkyu') { g.fillStyle = '#fff'; g.fillRect(0, y - 5, W, 5); g.fillStyle = shade(g, 0, y, 0, y + SIDE, A(), DK()); } else { g.fillStyle = '#0004'; g.fillRect(0, y - 8, W, 8); g.fillStyle = k === 'doc' ? '#0d0710' : shade(g, 0, y, 0, y + SIDE, '#fff', '#fff', '#dde4ef'); } g.fillRect(0, y, W, SIDE);
   if (k !== 'kinkyu') { g.fillStyle = A(); g.fillRect(0, y, 26, SIDE); }
   word(g, t, W / 2 + (k === 'kinkyu' ? 0 : 13), y + SIDE / 2 + 2, 62, { font: F(), max: W - 100, align: 'center', fill: k === 'kinkyu' ? '#ffee3d' : k === 'wide' ? A() : k === 'doc' ? '#fff' : '#101a33' }); g.restore();
@@ -145,7 +145,7 @@ function punch(s, after) {
 }
 
 function plate(g, s) {                               // アナウンサーの名前
-  const v = val('anchor', SHOW.anchor); if (!v || s <= 0) return; const a = out(s * 3.5); g.save(); g.globalAlpha = a; ghost(g, SHOW.anchor); g.font = '32px ' + SANS; const w = Math.min(560, g.measureText(v).width) + 48, y = H - SUBH - (SHOW.text.trim() ? SIDE : 0) - 70; g.translate(-(1 - a) * 160, 0);
+  const v = val('anchor', SHOW.anchor); if (!v || s <= 0) return; const a = out(s * 3.5); g.save(); g.globalAlpha = a; ghost(g, SHOW.anchor); g.font = '32px ' + SANS; const w = Math.min(560, g.measureText(raw(v)).width) + 48, y = H - SUBH - (SHOW.text.trim() ? SIDE : 0) - 70; g.translate(-(1 - a) * 160, 0);
   g.fillStyle = '#fffffff2'; g.fillRect(36, y, w, 54); g.fillStyle = A(); g.fillRect(36, y, 10, 54); word(g, v, 36 + w / 2 + 6, y + 28, 32, { max: 560, align: 'center', fill: '#141a28' }); hit('anchor', 36, y - 4, w, 62, 32); g.restore();
 }
 function crop(g, r) { paste(g, r, 0, 0, W, H); }
@@ -162,13 +162,13 @@ function plan() {
 const part = k => P.find(o => o.k === k);
 function endcard(g, t) {
   const list = 92, room = H - 184 - 210 - list - 50, TF = F() === 'KkGothic' ? 'KkDela' : F();
-  g.fillStyle = '#efe9db'; g.fillRect(0, 0, W, H); const h0 = val('end', SHOW.end); g.save(); ghost(g, SHOW.end); word(g, h0, 54, 88, 62, { font: TF, fill: '#1c2230', max: 700 }); g.restore(); hit('end', 44, 44, 740, 88, 62); word(g, '切り抜き記者', W - 54, mem() ? 82 : 92, 28, { align: 'right', fill: '#5a5b60' }); if (mem()) word(g, '★ サポーター', W - 54, 122, 31, { align: 'right', fill: '#b06a00' }); g.fillStyle = A(); g.fillRect(54, 142, W - 108, 8);
+  g.fillStyle = '#efe9db'; g.fillRect(0, 0, W, H); const h0 = val('end', SHOW.end); g.save(); ghost(g, SHOW.end); word(g, h0, 54, 88, 62, { font: TF, fill: '#1c2230', max: 700 }); g.restore(); hit('end', 44, 44, 740, 88, 62); word(g, T('切り抜き記者'), W - 54, mem() ? 82 : 92, 28, { align: 'right', fill: '#5a5b60' }); if (mem()) word(g, T('★ サポーター'), W - 54, 122, 31, { align: 'right', fill: '#b06a00' }); g.fillStyle = A(); g.fillRect(54, 142, W - 108, 8);
   const lv = level(), [pw, ph] = size(lv), s = Math.min((W - 108) / pw, room / ph), w = pw * s, h = ph * s, x = (W - w) / 2, y = 184 + (room - h) / 2; paste(g, area(photo.width / 2, photo.height / 2, pw, ph, lv), x, y, w, h);
   cuts.forEach((c, i) => { const r = rect(c), [ux, uy] = turn((r.cx - photo.width / 2) * s, (r.cy - photo.height / 2) * s, -lv), f = out((t - .2 - i * .3) * 3); if (f <= 0) return;
     g.save(); g.globalAlpha = f; g.translate(x + w / 2 + ux, y + h / 2 + uy); g.rotate(r.a - lv); for (const [c, k] of [['#fff', 14], [A(), 7]]) { g.strokeStyle = c; g.lineWidth = k; g.strokeRect(-r.w * s / 2, -r.h * s / 2, r.w * s, r.h * s); } g.restore(); });
-  g.save(); g.globalAlpha = out((t - .2) * 3); word(g, lines(SHOW.text || '（見出しなし）', 99).join('　'), W / 2, H - 102, 62, { font: F(), fill: '#1c2230', max: W - 108, align: 'center' }); g.restore();
+  g.save(); g.globalAlpha = out((t - .2) * 3); word(g, lines(SHOW.text || T('（見出しなし）'), 99).join(GAP), W / 2, H - 102, 62, { font: F(), fill: '#1c2230', max: W - 108, align: 'center' }); g.restore();
   word(g, 'gunhana.com/kirinuki-kisha', W / 2, H - 30, 24, { align: 'center', fill: '#77726a' });
-  const p = out((t - .5) * 2.5), yy = H - 50 - list - 105; if (p > 0) { g.save(); g.globalAlpha = p; const a = shown() + '%', q = '見せたのは、写真の'; g.font = '132px KkDela'; const aw = g.measureText(a).width; g.font = '46px ' + SANS; const bw = g.measureText(q).width, x0 = (W - aw - bw - 24) / 2; word(g, q, x0, yy + 18, 46, { fill: '#1c2230' }); word(g, a, x0 + bw + 24, yy, 132, { font: 'KkDela', fill: A() }); g.restore(); }
+  const p = out((t - .5) * 2.5), yy = H - 50 - list - 105; if (p > 0) { g.save(); g.globalAlpha = p; const a = shown() + '%', q = T('見せたのは、写真の'); g.font = '132px KkDela'; const aw = g.measureText(a).width; g.font = '46px ' + SANS; const bw = g.measureText(q).width, x0 = (W - aw - bw - 24) / 2; word(g, q, x0, yy + 18, 46, { fill: '#1c2230' }); word(g, a, x0 + bw + 24, yy, 132, { font: 'KkDela', fill: A() }); g.restore(); }
 }
 function wipe(g, t) {                                // 番組の始まりから映像へ移る時だけ、色の帯が横切る。文章が替わる時には入れない
   for (const o of [part('cut')]) { const d = (t - o.t + .15) / .36; if (d <= 0 || d >= 1) continue;

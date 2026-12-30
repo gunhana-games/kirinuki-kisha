@@ -20,6 +20,7 @@
 | 怒った猫（例題）と、ツッコミ大喜利のお題4枚（人物は架空） | Codex で生成 | - | `絵のプロンプト.md` 33〜38番・40番、`素材/okori_neko.png` `素材/tk_*.png` |
 | 効果音 | 効果音ラボ | 商用利用可・表示は不要・素材だけの再配布は禁止 | https://soundeffect-lab.info/ |
 | 書体 Shippori Mincho B1 / Dela Gothic One / Noto Sans JP / M PLUS Rounded 1c（使う字だけ取り出し。`tools/build_fonts.py`） | 各プロジェクトの作者 | SIL Open Font License 1.1 | Google Fonts |
+| 中国語・韓国語の画面の書体 と、言語版の番組の題字の書体：Noto Sans SC・Noto Serif SC・ZCOOL KuaiLe・ZCOOL QingKe HuangYou・Ma Shan Zheng／Black Han Sans・Jua・Nanum Myeongjo・Nanum Gothic ほか | 各プロジェクトの作者 | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl |
 | 曲（6曲） | ACE-Step 1.5 で生成 | 道具は MIT | `tools/music_gen.py` `tools/music_gen2.py` |
 | スタジオの絵（実写風2種と顔ちがい。人物は架空。もとの絵は `素材/yoru*.png` `素材/asa*.png`、`tools/build_studio.py` で書き出し） | Codex で生成 | - | `絵のプロンプト.md` |
 
@@ -35,3 +36,9 @@
 
 ## 守ること
 - 画面の小さな「切り抜き記者」の印は、消したり書きかえたりできないままにする（本物のニュースと間違われないため）。
+
+## 英語・中国語・韓国語（2026-12-30）
+
+- 言葉は `lang/`（元は `アプリ/tools/lang/dict/kirinuki-kisha/_make.py`。直したら `tools/lang/build.py kirinuki-kisha`）。番組・見本・案の言葉は、起動の時に `scenes.js` で訳す。
+- 使う人が書いた文字は訳さない（`raw()`。間に幅0の印をはさみ、辞書の言葉と同じにならないようにする）。
+- 番組の題字は、`python -X utf8 tools/build_title_lang.py <書体のフォルダ> <作業フォルダ> en|zh|ko` で `assets/<言語>/ot_*.webp` を作る。

@@ -4,7 +4,7 @@ const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = ()
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
 let TK = false, photo, photoNo = 0, stA, stB, tilt = 0, cuts = [], muted = localStorage.kk_mute === '1', raf = 0, t0 = 0, sel = 0;   // tilt：写真の傾き（全部の場面で1つ）。cuts：場面ごとの、映す場所とことば。sel：直している場面
 const mem = () => { try { return window.ghMember ? window.ghMember.level() : 0; } catch { return 0; } };   // 月額メンバーの段（0 なし、1 おやつ、2 ごはん）
-const SHOW = { ...BASE, ...FIXED, text: '' }; try { const o = JSON.parse(localStorage.kk_show2 || '{}'); for (const k in BASE) if (typeof o[k] === 'string') SHOW[k] = o[k]; } catch {}   // 番組と、番組のことばは覚えておく
+const SHOW = { ...BASE, ...FIXED, text: '' }; try { const o = JSON.parse(localStorage['kk_show2' + LSX] || '{}'); for (const k in BASE) if (typeof o[k] === 'string') SHOW[k] = o[k]; } catch {}   // 番組と、番組のことばは覚えておく
 if (!PROGS[SHOW.prog]) SHOW.prog = 'night'; if (!REACTS[SHOW.react]) SHOW.react = 'maji';
 const words = k => ({ ...BASE, ...FIXED, ...PROGS[k] });
 function dress(k) {                                  // 番組を替える。自分で書いた文字は変えず、もとからの文字だけを新しい番組の物にする
@@ -84,7 +84,7 @@ $('slots').addEventListener('mousedown', e => { if (typing && e.target.closest('
 function go(i) { halt(); sel = i; show(); }
 function show() {
   $('snd').innerHTML = icon(muted ? 'off' : 'on'); $('snd').setAttribute('aria-label', muted ? '音を出す' : '音を消す'); if (!document.body.classList.contains('go')) return;
-  try { localStorage.kk_show2 = JSON.stringify(Object.fromEntries(Object.keys(BASE).map(k => [k, SHOW[k]]))); } catch {} song(); keepState(); plan();
+  try { localStorage['kk_show2' + LSX] = JSON.stringify(Object.fromEntries(Object.keys(BASE).map(k => [k, SHOW[k]]))); } catch {} song(); keepState(); plan();
   const bar = $('slots'), left = bar.scrollLeft; bar.textContent = '';
   const put = (c, name, f) => { const d = document.createElement('div'), b = document.createElement('button'); b.className = c; b.setAttribute('aria-label', name); b.onclick = () => { se('tap'); $('text').blur(); f(); }; d.append(b); bar.append(d); return b; };
   cuts.forEach((_, i) => { const on = i === sel, b = put('cut', (TK ? 'ツッコミ' : '文章') + (i + 1), () => go(i)), m = document.createElement('canvas'), l = document.createElement('span'); m.width = 96; m.height = 120; m.i = i; thumb(m, i); l.textContent = (TK ? 'ツッコミ' : '文章') + (i + 1); b.append(m, l); b.setAttribute('aria-pressed', on);
@@ -99,7 +99,7 @@ function show() {
 let typing = '', last = 'text'; const CUTKEYS = ['tag', 'sub'], home = k => CUTKEYS.includes(k) || TK ? cuts[sel] : SHOW, TWO = ['text', 'sub'];
 function write(k) {
   const b = boxes.find(b => b.key === k), t = $('text'); if (!b) return; const s = cv.clientWidth / W, w = Math.min(W - 40, Math.max(b.w, k === 'clock' ? 330 : 620)), h = TK ? Math.max(290, 70 / s) : Math.max(b.h, 50 / s), x = clamp(b.x + b.w / 2 - w / 2, 20, W - 20 - w), y = clamp(b.y + b.h / 2 - h / 2, 8, H - 8 - h);
-  typing = last = k; used(); t.value = home(k)[k]; t.placeholder = TK ? 'ツッコミを書く' : HINT[k]; t.maxLength = k === 'text' ? 30 : 60; t.setAttribute('aria-label', HINT[k]); Object.assign(t.style, { left: x / W * 100 + '%', top: y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', fontSize: Math.max(16, TK ? 74 * s : b.size * s * .86) + 'px', textAlign: !TK && k === 'text' && (SHOW.look === 'houdou' || SHOW.look === 'doc') ? 'left' : 'center' });
+  typing = last = k; used(); t.value = home(k)[k]; t.placeholder = TK ? 'ツッコミを書く' : HINT[k]; t.maxLength = (k === 'text' ? 30 : 60) * (LANG === 'en' ? 2 : 1); t.setAttribute('aria-label', HINT[k]); Object.assign(t.style, { left: x / W * 100 + '%', top: y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', fontSize: Math.max(16, TK ? 74 * s : b.size * s * .86) + 'px', textAlign: !TK && k === 'text' && (SHOW.look === 'houdou' || SHOW.look === 'doc') ? 'left' : 'center' });
   const up = y * s > 60; $('tip').style.top = up ? 'calc(' + y / H * 100 + '% - 46px)' : 'calc(' + (y + h) / H * 100 + '% + 8px)'; $('stage').classList.add('writing'); paint(); t.focus({ preventScroll: false }); t.select();
 }
 function wrote() { onward = false; if (!typing) return; const k = typing, o = home(k); typing = ''; o[k] = $('text').value.trim(); if (k === 'tag') for (const c of cuts) c.tag = o[k]; if (k === 'text') o.skip = !o[k]; $('stage').classList.remove('writing'); show(); }
@@ -177,14 +177,14 @@ $('snd').onclick = () => { muted = !muted; localStorage.kk_mute = muted ? '1' : 
 // ---- 画像を入れる ----
 // 作りかけを、この端末の中だけに覚えておく（3日で忘れる）。読みこみ直しても、つづきから始められる
 const store = f => new Promise((ok, no) => { const r = indexedDB.open('kirinuki', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onerror = () => no(r.error); r.onsuccess = () => { const d = r.result, q = f(d.transaction('p', 'readwrite').objectStore('p')); q.onsuccess = () => { ok(q.result); d.close(); }; q.onerror = () => { no(q.error); d.close(); }; }; });
-const forget = () => { try { localStorage.removeItem('kk_last'); } catch {} return store(o => o.clear()).catch(() => {}); };
+const forget = () => { try { localStorage.removeItem('kk_last' + LSX); } catch {} return store(o => o.clear()).catch(() => {}); };
 let mark = '', chain = Promise.resolve();
 function keepPhoto(c, src) {                         // c が無ければ、見本の写真（src）
   const id = mark = c ? String(Date.now()) : src; chain = chain.then(forget).then(() => c && new Promise(ok => c.toBlob(ok, 'image/jpeg', .92))).then(b => b && mark === id && store(o => o.put({ id, b }, 'photo'))).then(() => { if (mark === id && document.body.classList.contains('go')) keepState(); }).catch(() => {});
 }
-function keepState() { if (mark) try { localStorage.kk_last = JSON.stringify({ id: mark, at: Date.now(), cuts, tilt, sel, text: SHOW.text, tk: TK }); } catch {} }
+function keepState() { if (mark) try { localStorage['kk_last' + LSX] = JSON.stringify({ id: mark, at: Date.now(), cuts, tilt, sel, text: SHOW.text, tk: TK }); } catch {} }
 async function past() {                              // 前のつづきがあれば、最初の画面にボタンを出す
-  let o; try { o = JSON.parse(localStorage.kk_last || 'null'); if (!o || !o.cuts.length) return; if (Date.now() - o.at > 3 * 864e5) return forget(); } catch { return; }
+  let o; try { o = JSON.parse(localStorage['kk_last' + LSX] || 'null'); if (!o || !o.cuts.length) return; if (Date.now() - o.at > 3 * 864e5) return forget(); } catch { return; }
   let img; if (String(o.id).startsWith('assets/')) try { img = await load(o.id); } catch { return; } else try { const p = await store(q => q.get('photo')); if (!p || p.id !== o.id) return; const u = URL.createObjectURL(p.b); try { img = await load(u); } finally { URL.revokeObjectURL(u); } } catch { return; }
   $('cont').hidden = false; $('cont').onclick = () => { se('tap'); mark = ''; begin(img, o.cuts, o.text, o.tk); mark = o.id; tilt = o.tilt; go(Math.min(o.sel, cuts.length - 1)); };
 }

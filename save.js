@@ -97,7 +97,7 @@ async function saveMovie() {
 function showMovie() {
   const v = $('ready').querySelector('video'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(movie); v.muted = muted; v.play().catch(() => {});
   $('making').hidden = true; $('ready').hidden = false; $('sttl').textContent = '動画ができました'; $('knote').textContent = muted ? 'いまは音を消しています。保存する動画には、音が入っています。' : '';
-  $('post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(TK ? cuts.map((c, i) => (i + 1) + '. ' + lines(c.text || '……', 99).join(' ')).join('\n') + '\n\n' + SITE + '\n\n#ツッコミ大喜利 #切り抜き記者' : (SHOW.text.trim() ? '【' + cuts[0].tag + '】' + lines(SHOW.text, 99).join(' ') + '\n\n' : '') + SITE + '\n\n#切り抜き記者');
+  $('post').href = 'https://x.com/intent/post?text=' + encodeURIComponent(TK ? cuts.map((c, i) => (i + 1) + '. ' + lines(c.text || '……', 99).join(' ')).join('\n') + '\n\n' + SITE + '\n\n' + T('#ツッコミ大喜利 #切り抜き記者') : (SHOW.text.trim() ? '【' + cuts[0].tag + '】' + lines(SHOW.text, 99).join(' ') + '\n\n' : '') + SITE + '\n\n' + T('#切り抜き記者'));
   $('keep').lastElementChild.textContent = touch() && navigator.canShare && navigator.canShare({ files: [movie] }) ? '保存・共有する' : '保存する';
 }
 $('mov').onclick = saveMovie;

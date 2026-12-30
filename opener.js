@@ -11,7 +11,7 @@ const OPS = {
   shop: { eye: [.5, .42], at: [.62, .86], from: [[0, 0, .05], [0, 0, .05]], glow: '#ffd24a', drop: 1 },
   sport: { eye: [.5, .4], at: [.8, .98], from: [[-1700, 90, 1.25], [-1900, 90, 1.25]], glow: '#2f8bff', hit: 14 },
   press: { eye: [.5, .12], at: [.95, 1.25], from: [[0, 90, 1.12], [0, 90, 1.12]], glow: '#9fc4ff', fade: 1 } };
-const OPIMG = {}, opLoad = k => OPIMG[k] || (OPIMG[k] = Promise.all([load('assets/op_' + k + '.webp'), load('assets/ot_' + k + '.webp')]).then(q => { OPIMG[k].got = q; for (const j in OPIMG) if (j !== k && j !== SHOW.prog && OPIMG[j].got) delete OPIMG[j]; }, () => { delete OPIMG[k]; }));
+const OPIMG = {}, opLoad = k => OPIMG[k] || (OPIMG[k] = Promise.all([load('assets/op_' + k + '.webp'), load('assets/' + (LSX && LANG + '/') + 'ot_' + k + '.webp')]).then(q => { OPIMG[k].got = q; for (const j in OPIMG) if (j !== k && j !== SHOW.prog && OPIMG[j].got) delete OPIMG[j]; }, () => { delete OPIMG[k]; }));
 const opGot = k => OPIMG[k] && OPIMG[k].got;
 const rnd = (i, s = 1) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }, add = (g, f) => { g.save(); g.globalCompositeOperation = 'lighter'; f(); g.restore(); };
 const ORB = {}, orbOf = c => { if (ORB[c]) return ORB[c]; const m = document.createElement('canvas'); m.width = m.height = 256; const g = m.getContext('2d'), q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, c); q.addColorStop(.35, c + '78'); q.addColorStop(.7, c + '1c'); q.addColorStop(1, c + '00'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); return ORB[c] = m; };
@@ -70,14 +70,14 @@ function opTitle(g, o, img, i, t) {                  // 題字の1行。i：0 �
   }
 }
 function opener(g, t) {
-  const k = SHOW.prog, o = OPS[k], q = opGot(k); g.fillStyle = DK(); g.fillRect(0, 0, W, H); if (!q) { opLoad(k); word(g, SHOW.title, W / 2, H / 2, 208, { font: F() === 'KkGothic' ? 'KkDela' : F(), max: 940, align: 'center' }); return word(g, '切り抜き記者', 44, 60, 25, { line: [['#0009', 6]] }); }
+  const k = SHOW.prog, o = OPS[k], q = opGot(k); g.fillStyle = DK(); g.fillRect(0, 0, W, H); if (!q) { opLoad(k); word(g, SHOW.title, W / 2, H / 2, 208, { font: F() === 'KkGothic' ? 'KkDela' : F(), max: 940, align: 'center' }); return word(g, T('切り抜き記者'), 44, 60, 25, { line: [['#0009', 6]] }); }
   const [bg, img] = q, z = 1.04 + .75 * Math.pow(1 - clamp(t / 1.25, 0, 1), 3) + t * .035, bh = W * bg.height / bg.width, ex = o.eye[0] * W, ey = o.eye[1] * H, cut = (bh - H) * (k === 'night' || k === 'kaiki' ? 0 : .32), shake = o.hit ? o.at.reduce((v, a) => t > a && t < a + .4 ? v + Math.exp(-(t - a) * 9) * o.hit : v, 0) : 0;
   g.save(); g.translate(Math.sin(t * 91) * shake, Math.cos(t * 77) * shake); g.save(); g.translate(ex, ey); g.scale(z, z); g.drawImage(bg, -ex, -ey - cut, W, bh); g.restore(); OPBACK[k](g, t, ex, ey - cut * z + (bh * o.eye[1] - ey) * z); 
   const hits = f => o.at.forEach((a, i) => { const s = t - a; if (!o.fade && s >= 0 && s <= .5) add(g, () => f(s / .5, i)); });
   hits((p, i) => { g.translate(W / 2, [640, 958][i]); g.scale(1, .3); g.strokeStyle = o.glow; g.globalAlpha = (1 - p) * .8; g.lineWidth = 40 * (1 - p); g.beginPath(); g.arc(0, 0, 260 + out(p) * 700, 0, 7); g.stroke(); });
   opTitle(g, o, img, 0, t); opTitle(g, o, img, 1, t);
   hits((p, i) => glint(g, W * (i ? .78 : .24), [560, 880][i], 330, Math.pow(1 - p, 2) * .9, o.glow));
-  const c = out((t - o.at[1] - .16) * 3); if (c > 0) { const m = SHOW.name.trim(); if (m) { g.save(); g.globalAlpha = c; g.font = '46px ' + SANS; const w = Math.min(760, g.measureText(m).width) + 70; g.fillStyle = o.glow; g.fillRect(W / 2 - (w / 2 + 150) * c, 1194, 130 * c, 4); g.fillRect(W / 2 + (w / 2 + 20) * c, 1194, 130 * c, 4); word(g, m, W / 2, 1197, 46, { max: 760, align: 'center', line: [['#000a', 12]] }); g.restore(); } }
+  const c = out((t - o.at[1] - .16) * 3); if (c > 0) { const m = SHOW.name.trim(); if (m) { g.save(); g.globalAlpha = c; g.font = '46px ' + SANS; const w = Math.min(760, g.measureText(raw(m)).width) + 70; g.fillStyle = o.glow; g.fillRect(W / 2 - (w / 2 + 150) * c, 1194, 130 * c, 4); g.fillRect(W / 2 + (w / 2 + 20) * c, 1194, 130 * c, 4); word(g, m, W / 2, 1197, 46, { max: 760, align: 'center', line: [['#000a', 12]] }); g.restore(); } }
   g.restore(); if (OPOVER[k]) OPOVER[k](g, t);
-  word(g, '切り抜き記者', 44, 60, 25, { line: [['#0009', 6]] });
+  word(g, T('切り抜き記者'), 44, 60, 25, { line: [['#0009', 6]] });
 }
