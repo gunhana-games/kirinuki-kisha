@@ -103,6 +103,8 @@ dialog::backdrop{background:#10141ca6}dialog[open]{animation:up .24s cubic-bezie
 html:lang(en) #top h1{font-size:clamp(22px,7.1vw,30px)}html:lang(en) #top p{font:400 17px/1.4 KkGothic;text-align:center}html:lang(en) #home{font-size:13px;min-width:0}html:lang(en) .red{font-size:17px}html:lang(en) #tk{font-size:13px}
 @media(max-width:389px){html:lang(en) #home{font-size:11px}}@media(min-width:820px){html:lang(en) #top h1{font-size:34px}html:lang(en) #home{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* 題名より上の細い帯（イベントの案内・月額メンバー）の分だけ、下げる */
+  @media(min-width:820px){#top{padding-top:calc(22px + var(--gh-top, 0px))}#top>.gh-top-sp{display:none}}
 </style></head><body>
 <!-- 遊び方とコツここから（tools/howto/add.py が入れる） -->
 <style>
@@ -280,10 +282,10 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 <symbol id="s-re" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9 1L6 4l3 3"/></symbol>
 </defs></svg>
 
-<main id="top"><h1>切り抜き記者</h1><div class="case"><canvas id="demo" width="540" height="675" aria-label="猫の写真に寄って大事件に見せ、引くと正体が分かる見本"></canvas></div><p>どんな写真も、寄れば大事件。</p>
+<main id="top"><div data-gh-member data-gh-top></div><h1>切り抜き記者</h1><div class="case"><canvas id="demo" width="540" height="675" aria-label="猫の写真に寄って大事件に見せ、引くと正体が分かる見本"></canvas></div><p>どんな写真も、寄れば大事件。</p>
 <button class="red" id="mine"><svg class="i"><use href="#s-img"/></svg>好きな画像を入れる</button>
 <div class="duo"><button class="key" id="tk">ツッコミ大喜利</button><button class="key" id="try">見本の写真でためす</button></div><div class="row"><button class="key" id="cont" hidden>前のつづき</button></div><div class="note">画像は、どこにも送られません。</div>
-<div data-gh-lang></div><div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div><div data-gh-member></div></main>
+<div data-gh-lang></div><div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div></main>
 
 <div id="edit"><header><button id="home" aria-label="最初の画面へもどる"><svg class="i"><use href="#s-back"/></svg><span>切り抜き記者</span></button><button class="key" id="snd" aria-label="音"><svg class="i"><use href="#s-on"/></svg></button><button class="key" id="change"><svg class="i"><use href="#s-img"/></svg>画像をかえる</button></header>
 <div class="case" id="stage"><div id="scr"><canvas id="prev" width="1080" height="1350" aria-label="放送される画面。写真は動かせる。文字は押すと書きかえられる"></canvas>
